@@ -1,7 +1,9 @@
+
 package com.tcc.back_end.Controller;
 
 import com.tcc.back_end.Model.ConfiguracaoGeral;
 import com.tcc.back_end.Model.ConfiguracaoRFID;
+import com.tcc.back_end.Model.ConfiguracaoNotificacoes;
 import com.tcc.back_end.Model.Notificacao;
 import com.tcc.back_end.Model.RegrasEscola;
 import com.tcc.back_end.Service.ConfiguracaoService;
@@ -44,16 +46,17 @@ public class ConfiguracaoController {
     }
 
 
-    // NOTIFICAÇÕES
+    // CONFIGURAÇÃO DE NOTIFICAÇÕES
 
     @GetMapping("/notificacoes")
-    public Notificacao buscarNotificacoes() {
+    public ConfiguracaoNotificacoes buscarNotificacoes() {
         return configuracaoService.buscarNotificacoes();
     }
 
     @PutMapping("/notificacoes")
-    public String salvarNotificacoes(@RequestBody Notificacao notificacao) {
-        return configuracaoService.salvarNotificacoes(notificacao);
+    public String salvarNotificacoes(
+            @RequestBody ConfiguracaoNotificacoes notificacoes) {
+        return configuracaoService.salvarNotificacoes(notificacoes);
     }
 
 

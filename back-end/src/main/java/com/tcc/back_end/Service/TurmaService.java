@@ -19,19 +19,6 @@ public class TurmaService {
     }
 
     public String CadastrarTurma(Turma turma){
-
-        if(turma.getId() == null){
-            return "É necessário informar o ID da turma!";
-        }
-
-        if(turmaRepository.BuscarTurma(turma.getId()) != null){
-            return "Já existe uma turma com esse ID!";
-        }
-
-        if(turma.getTurno() == null || turma.getTurno().isBlank()){
-            return "É necessário informar o turno!";
-        }
-
         return turmaRepository.CadastrarTurma(turma);
     }
 
@@ -42,7 +29,6 @@ public class TurmaService {
     public Turma BuscarTurma(Integer id){
         return turmaRepository.BuscarTurma(id);
     }
-
 
     public String updateTurma(Integer id, Turma turma){
 
@@ -57,13 +43,6 @@ public class TurmaService {
         }
 
         for(Sala sala : salaRepository.getListaDeSala()){
-
-            boolean turmaPertenceASala = sala.getTurmas().stream()
-                    .anyMatch(t -> t.getId().equals(id));
-
-            if(!turmaPertenceASala){
-                continue;
-            }
 
             for(Turma turmaSala : sala.getTurmas()){
 
@@ -82,29 +61,7 @@ public class TurmaService {
         return turmaRepository.updateTurma(id, turma);
     }
 
-
-
     public String deleteTurma(Integer id){
-
-        Turma turma = turmaRepository.BuscarTurma(id);
-
-        if(turma == null){
-            return "Turma não encontrada!";
-        }
-
-        if(turma.getAlunos() != null && !turma.getAlunos().isEmpty()){
-            return "Não é possível excluir uma turma que possui alunos!";
-        }
-
-        for(Sala sala : salaRepository.getListaDeSala()){
-
-            sala.getTurmas().removeIf(t ->
-                    t.getId().equals(id)
-            );
-
-        }
-
         return turmaRepository.deleteTurma(id);
     }
-
 }

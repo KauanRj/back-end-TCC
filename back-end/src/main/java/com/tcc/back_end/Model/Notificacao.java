@@ -1,74 +1,102 @@
 package com.tcc.back_end.Model;
 
+import java.time.LocalDateTime;
+
 public class Notificacao {
 
-    private boolean notificacoesSistema;
-    private boolean faltasAtrasos;
-    private boolean alunosEmRisco;
-    private boolean novosAlunos;
-    private boolean professoresAusentes;
-    private boolean relatoriosEmail;
+    private String id;
+    private String tipo;
+    private String titulo;
+    private String mensagem;
+    private LocalDateTime dataHora;
+    private boolean lida;
+    private Integer alunoId;
+    private String rota;
 
-    public Notificacao() {
+    public Notificacao(boolean b, boolean b1, boolean b2, boolean b3, boolean b4, boolean b5) {
     }
 
-    public Notificacao(boolean notificacoesSistema, boolean faltasAtrasos,
-                       boolean alunosEmRisco, boolean novosAlunos,
-                       boolean professoresAusentes, boolean relatoriosEmail) {
-
-        this.notificacoesSistema = notificacoesSistema;
-        this.faltasAtrasos = faltasAtrasos;
-        this.alunosEmRisco = alunosEmRisco;
-        this.novosAlunos = novosAlunos;
-        this.professoresAusentes = professoresAusentes;
-        this.relatoriosEmail = relatoriosEmail;
+    public Notificacao(
+            String id,
+            String tipo,
+            String titulo,
+            String mensagem,
+            LocalDateTime dataHora,
+            boolean lida,
+            Integer alunoId,
+            String rota
+    ) {
+        this.id = id;
+        this.tipo = tipo;
+        this.titulo = titulo;
+        this.mensagem = mensagem;
+        this.dataHora = dataHora;
+        this.lida = lida;
+        this.alunoId = alunoId;
+        this.rota = rota;
     }
 
-    public boolean isNotificacoesSistema() {
-        return notificacoesSistema;
+    public String getId() {
+        return id;
     }
 
-    public void setNotificacoesSistema(boolean notificacoesSistema) {
-        this.notificacoesSistema = notificacoesSistema;
+    public void setId(String id) {
+        this.id = id;
     }
 
-    public boolean isFaltasAtrasos() {
-        return faltasAtrasos;
+    public String getTipo() {
+        return tipo;
     }
 
-    public void setFaltasAtrasos(boolean faltasAtrasos) {
-        this.faltasAtrasos = faltasAtrasos;
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
     }
 
-    public boolean isAlunosEmRisco() {
-        return alunosEmRisco;
+    public String getTitulo() {
+        return titulo;
     }
 
-    public void setAlunosEmRisco(boolean alunosEmRisco) {
-        this.alunosEmRisco = alunosEmRisco;
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
     }
 
-    public boolean isNovosAlunos() {
-        return novosAlunos;
+    public String getMensagem() {
+        return mensagem;
     }
 
-    public void setNovosAlunos(boolean novosAlunos) {
-        this.novosAlunos = novosAlunos;
+    public void setMensagem(String mensagem) {
+        this.mensagem = mensagem;
     }
 
-    public boolean isProfessoresAusentes() {
-        return professoresAusentes;
+    public LocalDateTime getDataHora() {
+        return dataHora;
     }
 
-    public void setProfessoresAusentes(boolean professoresAusentes) {
-        this.professoresAusentes = professoresAusentes;
+    public void setDataHora(LocalDateTime dataHora) {
+        this.dataHora = dataHora;
     }
 
-    public boolean isRelatoriosEmail() {
-        return relatoriosEmail;
+    public boolean isLida() {
+        return lida;
     }
 
-    public void setRelatoriosEmail(boolean relatoriosEmail) {
-        this.relatoriosEmail = relatoriosEmail;
+    public void setLida(boolean lida) {
+        this.lida = lida;
+    }
+
+    public Integer getAlunoId() {
+        return alunoId;
+    }
+
+    public void setAlunoId(Integer alunoId) {
+        this.alunoId = alunoId;
+    }
+
+    public String getRota() {
+        return rota;
+    }
+
+    public void setRota(String rota) {
+        this.rota = rota;
     }
 }

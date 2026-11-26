@@ -1,13 +1,12 @@
+
 package com.tcc.back_end.Service;
 
 import com.tcc.back_end.Model.ConfiguracaoGeral;
 import com.tcc.back_end.Model.ConfiguracaoRFID;
-import com.tcc.back_end.Model.Notificacao;
+import com.tcc.back_end.Model.ConfiguracaoNotificacoes;
 import com.tcc.back_end.Model.RegrasEscola;
 import com.tcc.back_end.Repository.ConfiguracaoRepository;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalTime;
 
 @Service
 public class ConfiguracaoService {
@@ -26,25 +25,11 @@ public class ConfiguracaoService {
     }
 
     public String salvarRegrasEscola(RegrasEscola regras) {
-
         if (regras == null) {
-            return "Configurações não informadas.";
-        }
-
-        if (regras.getHorarioLimite() == null) {
-            return "O horário limite é obrigatório.";
-        }
-
-        if (regras.getAnoLetivo() == null || regras.getAnoLetivo() < 2000) {
-            return "Ano letivo inválido.";
-        }
-
-        if (regras.getTurno() == null || regras.getTurno().isBlank()) {
-            return "O turno é obrigatório.";
+            return "Regras não informadas.";
         }
 
         configuracaoRepository.salvarRegrasEscola(regras);
-
         return "Regras da escola atualizadas com sucesso.";
     }
 
@@ -56,57 +41,43 @@ public class ConfiguracaoService {
     }
 
     public String salvarConfiguracaoGeral(ConfiguracaoGeral config) {
-
         if (config == null) {
-            return "Configuração não informada.";
-        }
-
-        if (config.getAparencia() == null || config.getAparencia().isBlank()) {
-            return "A aparência é obrigatória.";
-        }
-
-        if (config.getIdioma() == null || config.getIdioma().isBlank()) {
-            return "O idioma é obrigatório.";
+            return "Configuração geral não informada.";
         }
 
         configuracaoRepository.salvarConfiguracaoGeral(config);
-
-        return "Configurações gerais atualizadas com sucesso.";
+        return "Configuração geral atualizada com sucesso.";
     }
 
 
-    // NOTIFICAÇÕES
+    // CONFIGURAÇÃO DE NOTIFICAÇÕES
 
-    public Notificacao buscarNotificacoes() {
-        return configuracaoRepository.getNotificacao();
+    public ConfiguracaoNotificacoes buscarNotificacoes() {
+        return configuracaoRepository.getConfiguracaoNotificacoes();
     }
 
-    public String salvarNotificacoes(Notificacao notificacao) {
-
-        if (notificacao == null) {
-            return "Notificações não informadas.";
+    public String salvarNotificacoes(ConfiguracaoNotificacoes notificacoes) {
+        if (notificacoes == null) {
+            return "Configurações de notificações não informadas.";
         }
 
-        configuracaoRepository.salvarNotificacao(notificacao);
-
-        return "Notificações atualizadas com sucesso.";
+        configuracaoRepository.salvarConfiguracaoNotificacoes(notificacoes);
+        return "Configurações de notificações atualizadas com sucesso.";
     }
 
 
-    // RFID
+    // CONFIGURAÇÃO RFID
 
     public ConfiguracaoRFID buscarConfiguracaoRFID() {
         return configuracaoRepository.getConfiguracaoRFID();
     }
 
     public String salvarConfiguracaoRFID(ConfiguracaoRFID rfid) {
-
         if (rfid == null) {
             return "Configuração RFID não informada.";
         }
 
         configuracaoRepository.salvarConfiguracaoRFID(rfid);
-
         return "Configuração RFID atualizada com sucesso.";
     }
 }

@@ -1,8 +1,9 @@
+
 package com.tcc.back_end.Repository;
 
 import com.tcc.back_end.Model.ConfiguracaoGeral;
 import com.tcc.back_end.Model.ConfiguracaoRFID;
-import com.tcc.back_end.Model.Notificacao;
+import com.tcc.back_end.Model.ConfiguracaoNotificacoes;
 import com.tcc.back_end.Model.RegrasEscola;
 import org.springframework.stereotype.Repository;
 
@@ -17,8 +18,8 @@ public class ConfiguracaoRepository {
     private ConfiguracaoGeral configuracaoGeral =
             new ConfiguracaoGeral("auto", "pt-BR");
 
-    private Notificacao notificacao =
-            new Notificacao(true, true, true, false, true, false);
+    private ConfiguracaoNotificacoes configuracaoNotificacoes =
+            new ConfiguracaoNotificacoes(true, true, true, false, true, false);
 
     private ConfiguracaoRFID configuracaoRFID =
             new ConfiguracaoRFID(true);
@@ -46,18 +47,19 @@ public class ConfiguracaoRepository {
     }
 
 
-    // NOTIFICAÇÕES
+    // CONFIGURAÇÃO DE NOTIFICAÇÕES
 
-    public Notificacao getNotificacao() {
-        return notificacao;
+    public ConfiguracaoNotificacoes getConfiguracaoNotificacoes() {
+        return configuracaoNotificacoes;
     }
 
-    public void salvarNotificacao(Notificacao notificacao) {
-        this.notificacao = notificacao;
+    public void salvarConfiguracaoNotificacoes(
+            ConfiguracaoNotificacoes configuracaoNotificacoes) {
+        this.configuracaoNotificacoes = configuracaoNotificacoes;
     }
 
 
-    // RFID
+    // CONFIGURAÇÃO RFID
 
     public ConfiguracaoRFID getConfiguracaoRFID() {
         return configuracaoRFID;

@@ -1,9 +1,11 @@
 package com.tcc.back_end.Controller;
 
+import com.tcc.back_end.DTO.TeamResponseDTO;
 import com.tcc.back_end.Model.Team;
 import com.tcc.back_end.Service.TeamService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -22,13 +24,27 @@ public class TeamController {
     }
 
     @GetMapping("/listteam")
-    public List<Team> ListarTeam(){
-        return teamService.getListaTeam();
+    public List<TeamResponseDTO> ListarTeam() {
+
+        List<TeamResponseDTO> listaDTO = new ArrayList<>();
+
+        for (Team team : teamService.getListaTeam()) {
+            listaDTO.add(new TeamResponseDTO(team));
+        }
+
+        return listaDTO;
     }
 
     @GetMapping("/team/{id}")
-    public Team BuscarTeamPorId(@PathVariable Integer id){
-        return teamService.buscarTeamPorId(id);
+    public TeamResponseDTO BuscarTeamPorId(@PathVariable Integer id) {
+
+        Team team = teamService.buscarTeamPorId(id);
+
+        if (team == null) {
+            return null;
+        }
+
+        return new TeamResponseDTO(team);
     }
 
     @PutMapping("/upteam/{id}")

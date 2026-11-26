@@ -1,3 +1,4 @@
+
 package com.tcc.back_end.Repository;
 
 import com.tcc.back_end.Model.Turma;
@@ -11,26 +12,26 @@ public class TurmaRepository {
 
     private List<Turma> listaDeTurma = new ArrayList<>();
 
+    private Integer proximoId = 1;
+
     public List<Turma> getListaDeTurma() {
         return listaDeTurma;
     }
 
-    public String CadastrarTurma(Turma turma){
+    public String CadastrarTurma(Turma turma) {
+
+        turma.setId(proximoId++);
+
         this.listaDeTurma.add(turma);
 
         return "Turma cadastrada com sucesso!";
     }
 
+    public Turma BuscarTurma(Integer id) {
 
-    public Turma BuscarTurma(Integer id){
+        for (Turma t : listaDeTurma) {
 
-        if(id == null){
-            return null;
-        }
-
-        for (Turma t : listaDeTurma){
-
-            if(t.getId() != null && t.getId().equals(id)){
+            if (t.getId().equals(id)) {
                 return t;
             }
         }
@@ -38,15 +39,11 @@ public class TurmaRepository {
         return null;
     }
 
+    public String updateTurma(Integer id, Turma turmaUpdate) {
 
-    public String updateTurma(Integer id, Turma turmaUpdate){
+        for (Turma t : listaDeTurma) {
 
-        if(id == null || turmaUpdate == null){
-            return "É necessário informar os dados da turma!";
-        }
-
-        for(Turma t: listaDeTurma){
-            if (t.getId().equals(id)){
+            if (t.getId().equals(id)) {
 
                 t.setCurso(turmaUpdate.getCurso());
                 t.setNome(turmaUpdate.getNome());
@@ -55,24 +52,21 @@ public class TurmaRepository {
                 return "Dados da turma atualizados!";
             }
         }
+
         return "Turma não encontrada.";
     }
 
-    public String deleteTurma(Integer id){
+    public String deleteTurma(Integer id) {
 
-        if(id == null){
-            return "É necessário informar o ID da turma!";
-        }
+        Turma turma = BuscarTurma(id);
 
-        boolean removida = listaDeTurma.removeIf(
-                turma -> turma.getId() != null &&
-                        turma.getId().equals(id)
-        );
+        if (turma != null) {
 
-        if(removida){
+            listaDeTurma.remove(turma);
+
             return "Turma deletada com sucesso!";
         }
 
-        return "Turma não encontrada!";
+        return "Turma não encontrada";
     }
 }

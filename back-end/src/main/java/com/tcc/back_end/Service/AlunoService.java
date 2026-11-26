@@ -1,162 +1,168 @@
+
 package com.tcc.back_end.Service;
 
+import com.tcc.back_end.DTO.AlunoRequestDTO;
+import com.tcc.back_end.DTO.AlunoResponseDTO;
+import com.tcc.back_end.Mapper.AlunoMapper;
 import com.tcc.back_end.Model.Aluno;
 import com.tcc.back_end.Model.Turma;
 import com.tcc.back_end.Repository.AlunoRepository;
 import com.tcc.back_end.Repository.TurmaRepository;
-import org.springframework.stereotype.Service;
 
-import java.util.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 public class AlunoService {
 
-    private AlunoRepository alunorepository;
-    private TurmaRepository turmaRepository;
+    private final AlunoRepository alunorepository;
+    private final TurmaRepository turmaRepository;
+    private final NotificacaoService notificacaoService;
 
-    public AlunoService(AlunoRepository alunorepository, TurmaRepository turmaRepository) {
+    public AlunoService(
+            AlunoRepository alunorepository,
+            TurmaRepository turmaRepository,
+            NotificacaoService notificacaoService
+    ) {
+
         this.alunorepository = alunorepository;
         this.turmaRepository = turmaRepository;
+        this.notificacaoService = notificacaoService;
     }
 
-    public String CadastrarAluno(Aluno aluno){
+    private void validarMatricula(String matricula, Integer alunoIdIgnorado) {
 
-        if(aluno.getId() == 0){
-            return "É necessário informar o ID do aluno!";
+        if (matricula == null || matricula.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Informe o número da matrícula."
+            );
         }
 
-        if(alunorepository.buscarAlunoPorId(aluno.getId()) != null){
-            return "Já existe um aluno com esse ID!";
+        if (alunorepository.matriculaEmUso(matricula, alunoIdIgnorado)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Essa matrícula já está cadastrada para outro aluno."
+            );
         }
+    }
 
-        if(aluno.getCpf() == null || aluno.getCpf().isBlank()){
-            return "É necessário informar o CPF!";
-        }
+    public String CadastrarAluno(AlunoRequestDTO dto) {
 
-        if(alunorepository.buscarAlunoPorCpf(aluno.getCpf()) != null){
-            return "Esse CPF já está cadastrado para outro aluno!";
-        }
+        validarMatricula(dto.getMatricula(), null);
 
-        if(aluno.getMatricula() == null || aluno.getMatricula().isBlank()){
-            return "É necessário informar a matrícula!";
-        }
-
-        if(alunorepository.buscarAlunoPorMatricula(aluno.getMatricula()) != null){
-            return "Essa matrícula já está cadastrada para outro aluno!";
-        }
-
-        if(aluno.getCartao() == null || aluno.getCartao().getUid() == null || aluno.getCartao().getUid().isBlank()){
-            return "É necessário informar um cartão RFID válido!";
-        }
-
-        if(alunorepository.buscarAlunoPeloCartao(aluno.getCartao().getUid()) != null){
-            return "Esse cartão RFID já está cadastrado para outro aluno!";
-        }
-
-        if (aluno.getTurma() == null || aluno.getTurma().getId() == null){
+        if (dto.getTurmaId() == null) {
             return "É necessário informar uma turma!";
         }
 
-        Turma turma = turmaRepository.BuscarTurma(aluno.getTurma().getId());
+        Turma turma = turmaRepository.BuscarTurma(dto.getTurmaId());
 
-        if(turma == null){
+        if (turma == null) {
             return "Turma não encontrada!";
         }
 
-        aluno.setTurma(turma);
+        Aluno aluno = AlunoMapper.toModel(dto, turma);
 
-        turma.getAlunos().add(aluno);
-
-        return alunorepository.CadastrarAluno(aluno);
-    }
-
-    public List<Aluno> getListaDeAlunos(){
-        return alunorepository.getListaDeAlunos();
-    }
-
-    public Aluno buscarAlunoPorId(int id){
-        return alunorepository.buscarAlunoPorId(id);
-    }
-
-    public String updateAluno(int id, Aluno aluno){
-
-        Aluno alunoatual = alunorepository.buscarAlunoPorId(id);
-
-        if(alunoatual == null){
-            return "Aluno não encontrado!";
+        if (turma.getAlunos() == null) {
+            turma.setAlunos(new ArrayList<>());
         }
 
-        if(aluno.getCpf() == null || aluno.getCpf().isBlank()){
-            return "É necessário informar o CPF!";
-        }
+        String resultado = alunorepository.CadastrarAluno(aluno);
 
-        Aluno alunoCpf = alunorepository.buscarAlunoPorCpf(aluno.getCpf());
+        if ("Aluno cadastrado!!".equals(resultado)) {
 
-        if(alunoCpf != null && alunoCpf.getId() != id){
-            return "Esse CPF já está cadastrado para outro aluno!";
-        }
+            turma.getAlunos().add(aluno);
 
-        if(aluno.getMatricula() == null || aluno.getMatricula().isBlank()){
-            return "É necessário informar a matrícula!";
-        }
-
-        Aluno alunoMatricula = alunorepository.buscarAlunoPorMatricula(aluno.getMatricula());
-
-        if(alunoMatricula != null && alunoMatricula.getId() != id){
-            return "Essa matrícula já está cadastrada para outro aluno!";
-        }
-
-        if(aluno.getCartao() == null || aluno.getCartao().getUid() == null || aluno.getCartao().getUid().isBlank()){
-            return "É necessário informar um cartão RFID válido!";
-        }
-
-        Aluno alunoCartao = alunorepository.buscarAlunoPeloCartao(aluno.getCartao().getUid());
-
-        if(alunoCartao != null && alunoCartao.getId() != id){
-            return "Esse cartão RFID já está cadastrado para outro aluno!";
-        }
-
-        if(aluno.getTurma() == null || aluno.getTurma().getId() == null){
-            return "É necessário informar uma turma!";
-        }
-
-        Turma turmaNova = turmaRepository.BuscarTurma(aluno.getTurma().getId());
-
-        if(turmaNova == null){
-            return "Turma não encontrada!";
-        }
-
-        Turma turmaAntiga = alunoatual.getTurma();
-
-        aluno.setTurma(turmaNova);
-
-        String resultado = alunorepository.updateAluno(id, aluno);
-
-        if(turmaAntiga == null || !Objects.equals(turmaAntiga.getId(), turmaNova.getId())){
-
-            if(turmaAntiga != null){
-                turmaAntiga.getAlunos().remove(alunoatual);
-            }
-
-            turmaNova.getAlunos().add(alunoatual);
+            notificacaoService.registrarNovoAluno(aluno);
         }
 
         return resultado;
     }
 
-    public String deleteAluno(int id){
+    public List<AlunoResponseDTO> getListaDeAlunos() {
 
-        Aluno aluno= alunorepository.buscarAlunoPorId(id);
+        return alunorepository.getListaDeAlunos()
+                .stream()
+                .map(AlunoMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 
-        if(aluno == null){
-            return "Aluno não encontrado !";
+    public AlunoResponseDTO buscarAlunoPorId(int id) {
+
+        Aluno aluno = alunorepository.buscarAlunoPorId(id);
+
+        if (aluno == null) {
+            return null;
+        }
+
+        return AlunoMapper.toResponse(aluno);
+    }
+
+    public String updateAluno(int id, AlunoRequestDTO dto) {
+
+        Aluno alunoAtual = alunorepository.buscarAlunoPorId(id);
+
+        if (alunoAtual == null) {
+            return "Aluno não encontrado!";
+        }
+
+        validarMatricula(dto.getMatricula(), id);
+
+        if (dto.getTurmaId() == null) {
+            return "É necessário informar uma turma!";
+        }
+
+        Turma turmaNova = turmaRepository.BuscarTurma(dto.getTurmaId());
+
+        if (turmaNova == null) {
+            return "Turma não encontrada!";
+        }
+
+        Turma turmaAntiga = alunoAtual.getTurma();
+
+        Aluno alunoAtualizado = AlunoMapper.toModel(dto, turmaNova);
+        alunoAtualizado.setId(id);
+
+        String resultado = alunorepository.updateAluno(id, alunoAtualizado);
+
+        if (!Objects.equals(
+                turmaAntiga != null ? turmaAntiga.getId() : null,
+                turmaNova.getId())) {
+
+            if (turmaAntiga != null && turmaAntiga.getAlunos() != null) {
+                turmaAntiga.getAlunos().remove(alunoAtual);
+            }
+
+            if (turmaNova.getAlunos() == null) {
+                turmaNova.setAlunos(new ArrayList<>());
+            }
+
+            turmaNova.getAlunos().add(alunoAtual);
+        }
+
+        return resultado;
+    }
+
+    public String deleteAluno(int id) {
+
+        Aluno aluno = alunorepository.buscarAlunoPorId(id);
+
+        if (aluno == null) {
+            return "Aluno não encontrado!";
         }
 
         Turma turma = aluno.getTurma();
 
-        if(turma != null){
+        if (turma != null && turma.getAlunos() != null) {
             turma.getAlunos().remove(aluno);
         }
+
         return alunorepository.deleteAluno(id);
     }
 }
