@@ -1,8 +1,10 @@
+
 package com.tcc.back_end.Controller;
 
 import com.tcc.back_end.DTO.TeamResponseDTO;
 import com.tcc.back_end.Model.Team;
 import com.tcc.back_end.Service.TeamService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -12,19 +14,19 @@ import java.util.List;
 @RequestMapping("/edu")
 public class TeamController {
 
-    private TeamService teamService;
+    private final TeamService teamService;
 
-    public TeamController(TeamService teamService){
+    public TeamController(TeamService teamService) {
         this.teamService = teamService;
     }
 
     @PostMapping("/cadteam")
-    public String CadastrarTeam(@RequestBody Team team){
+    public String cadastrarTeam(@RequestBody Team team) {
         return teamService.cadastrarTeam(team);
     }
 
     @GetMapping("/listteam")
-    public List<TeamResponseDTO> ListarTeam() {
+    public List<TeamResponseDTO> listarTeam() {
 
         List<TeamResponseDTO> listaDTO = new ArrayList<>();
 
@@ -36,29 +38,29 @@ public class TeamController {
     }
 
     @GetMapping("/team/{id}")
-    public TeamResponseDTO BuscarTeamPorId(@PathVariable Integer id) {
+    public ResponseEntity<TeamResponseDTO> buscarTeamPorId(@PathVariable Integer id) {
 
         Team team = teamService.buscarTeamPorId(id);
 
         if (team == null) {
-            return null;
+            return ResponseEntity.notFound().build();
         }
 
-        return new TeamResponseDTO(team);
+        return ResponseEntity.ok(new TeamResponseDTO(team));
     }
 
     @PutMapping("/upteam/{id}")
-    public String AtualizarTeam(@PathVariable Integer id, @RequestBody Team team){
+    public String atualizarTeam(@PathVariable Integer id, @RequestBody Team team) {
         return teamService.updateTeam(id, team);
     }
 
     @PutMapping("/acesso/{id}/{ativo}")
-    public String AlterarAcesso(@PathVariable Integer id, @PathVariable boolean ativo){
+    public String alterarAcesso(@PathVariable Integer id, @PathVariable boolean ativo) {
         return teamService.alterarAcesso(id, ativo);
     }
 
     @DeleteMapping("/delteam/{id}")
-    public String DeletarTeam(@PathVariable Integer id){
+    public String deletarTeam(@PathVariable Integer id) {
         return teamService.deleteTeam(id);
     }
 }

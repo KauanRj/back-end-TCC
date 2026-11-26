@@ -1,8 +1,9 @@
+
 package com.tcc.back_end.Model;
 
 import com.tcc.back_end.Model.Enum.TipoAcesso;
-import java.time.LocalDateTime;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Team {
 
