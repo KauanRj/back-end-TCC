@@ -13,7 +13,7 @@ public class Notificacao {
     private Integer alunoId;
     private String rota;
 
-    public Notificacao(boolean b, boolean b1, boolean b2, boolean b3, boolean b4, boolean b5) {
+    public Notificacao() {
     }
 
     public Notificacao(

@@ -1,15 +1,19 @@
 
 package com.tcc.back_end.Controller;
 
-import com.tcc.back_end.Model.ConfiguracaoGeral;
-import com.tcc.back_end.Model.ConfiguracaoRFID;
-import com.tcc.back_end.Model.ConfiguracaoNotificacoes;
-import com.tcc.back_end.Model.Notificacao;
-import com.tcc.back_end.Model.RegrasEscola;
+import com.tcc.back_end.DTO.RegrasEscolaRequestDTO;
+import com.tcc.back_end.DTO.RegrasEscolaResponseDTO;
+import com.tcc.back_end.DTO.ConfiguracaoGeralRequestDTO;
+import com.tcc.back_end.DTO.ConfiguracaoGeralResponseDTO;
+import com.tcc.back_end.DTO.ConfNotificacaoRequestDTO;
+import com.tcc.back_end.DTO.ConfNotificacaoResponseDTO;
+import com.tcc.back_end.DTO.ConfiguracaoRFIDRequestDTO;
+import com.tcc.back_end.DTO.ConfiguracaoRFIDResponseDTO;
 import com.tcc.back_end.Service.ConfiguracaoService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/edu/config")
 public class ConfiguracaoController {
 
@@ -19,56 +23,43 @@ public class ConfiguracaoController {
         this.configuracaoService = configuracaoService;
     }
 
-
-    // REGRAS DA ESCOLA
-
     @GetMapping("/regras")
-    public RegrasEscola buscarRegrasEscola() {
+    public RegrasEscolaResponseDTO buscarRegrasEscola() {
         return configuracaoService.buscarRegrasEscola();
     }
 
     @PutMapping("/regras")
-    public String salvarRegrasEscola(@RequestBody RegrasEscola regras) {
-        return configuracaoService.salvarRegrasEscola(regras);
+    public String salvarRegrasEscola(@RequestBody RegrasEscolaRequestDTO dto) {
+        return configuracaoService.salvarRegrasEscola(dto);
     }
 
-
-    // CONFIGURAÇÃO GERAL
-
     @GetMapping("/geral")
-    public ConfiguracaoGeral buscarConfiguracaoGeral() {
+    public ConfiguracaoGeralResponseDTO buscarConfiguracaoGeral() {
         return configuracaoService.buscarConfiguracaoGeral();
     }
 
     @PutMapping("/geral")
-    public String salvarConfiguracaoGeral(@RequestBody ConfiguracaoGeral config) {
-        return configuracaoService.salvarConfiguracaoGeral(config);
+    public String salvarConfiguracaoGeral(@RequestBody ConfiguracaoGeralRequestDTO dto) {
+        return configuracaoService.salvarConfiguracaoGeral(dto);
     }
 
-
-    // CONFIGURAÇÃO DE NOTIFICAÇÕES
-
     @GetMapping("/notificacoes")
-    public ConfiguracaoNotificacoes buscarNotificacoes() {
+    public ConfNotificacaoResponseDTO buscarNotificacoes() {
         return configuracaoService.buscarNotificacoes();
     }
 
     @PutMapping("/notificacoes")
-    public String salvarNotificacoes(
-            @RequestBody ConfiguracaoNotificacoes notificacoes) {
-        return configuracaoService.salvarNotificacoes(notificacoes);
+    public String salvarNotificacoes(@RequestBody ConfNotificacaoRequestDTO dto) {
+        return configuracaoService.salvarNotificacoes(dto);
     }
 
-
-    // RFID
-
     @GetMapping("/rfid")
-    public ConfiguracaoRFID buscarConfiguracaoRFID() {
+    public ConfiguracaoRFIDResponseDTO buscarConfiguracaoRFID() {
         return configuracaoService.buscarConfiguracaoRFID();
     }
 
     @PutMapping("/rfid")
-    public String salvarConfiguracaoRFID(@RequestBody ConfiguracaoRFID rfid) {
-        return configuracaoService.salvarConfiguracaoRFID(rfid);
+    public String salvarConfiguracaoRFID(@RequestBody ConfiguracaoRFIDRequestDTO dto) {
+        return configuracaoService.salvarConfiguracaoRFID(dto);
     }
 }

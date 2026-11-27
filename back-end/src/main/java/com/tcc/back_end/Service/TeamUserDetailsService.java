@@ -1,4 +1,3 @@
-
 package com.tcc.back_end.Service;
 
 import com.tcc.back_end.Model.Team;
@@ -9,6 +8,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+/**
+ * Carrega o usuário da equipe para o HTTP Basic.
+ * O identificador pode ser a matrícula ou o e-mail.
+ */
 @Service
 public class TeamUserDetailsService implements UserDetailsService {
 
@@ -22,15 +25,19 @@ public class TeamUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String identificador)
             throws UsernameNotFoundException {
 
-        Team team;
-
-        if (identificador.contains("@")) {
-            team = teamRepository.buscarTeamPorEmail(identificador);
-        } else {
-            team = teamRepository.buscarTeamPorMatricula(identificador);
+        if (identificador == null || identificador.isBlank()) {
+            throw new UsernameNotFoundException("Usuário não encontrado.");
         }
 
-        if (team == null) {
+        String id = identificador.trim();
+
+        Team team = id.contains("@")
+                ? teamRepository.buscarTeamPorEmail(id)
+                : teamRepository.buscarTeamPorMatricula(id);
+
+        if (team == null
+                || team.getSenha() == null
+                || team.getTipoAcesso() == null) {
             throw new UsernameNotFoundException("Usuário não encontrado.");
         }
 

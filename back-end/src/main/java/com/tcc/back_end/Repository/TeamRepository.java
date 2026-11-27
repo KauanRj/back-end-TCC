@@ -4,10 +4,11 @@ package com.tcc.back_end.Repository;
 import com.tcc.back_end.Model.Team;
 import com.tcc.back_end.Model.Enum.TipoAcesso;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import java.sql.Timestamp;
-import java.time.LocalDate;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -20,80 +21,73 @@ public class TeamRepository {
         this.jdbc = jdbc;
     }
 
-    // LISTAR TODOS
-    public List<Team> getListaTeam() {
-        String sql = "SELECT * FROM team ORDER BY id";
+    private final RowMapper<Team> teamRowMapper = (rs, rowNum) -> mapearTeam(rs);
 
-        return jdbc.query(sql, (linha, numero) -> mapearTeam(linha));
-    }
+    private Team mapearTeam(ResultSet rs) throws SQLException {
 
-    // BUSCAR POR ID
-    public Team buscarTeamPorId(Integer id) {
-        String sql = "SELECT * FROM team WHERE id = ?";
+        Team team = new Team();
 
-        List<Team> resultado = jdbc.query(
-                sql,
-                (linha, numero) -> mapearTeam(linha),
-                id
-        );
+        team.setId(rs.getInt("id"));
+        team.setMatricula(rs.getString("matricula"));
+        team.setNome(rs.getString("nome"));
 
-        return resultado.isEmpty() ? null : resultado.get(0);
-    }
+        team.setDataNascimento(rs.getDate("data_nascimento") != null
+                ? rs.getDate("data_nascimento").toLocalDate() : null);
 
-    // BUSCAR POR MATRICULA
-    public Team buscarTeamPorMatricula(String matricula) {
-        String sql = "SELECT * FROM team WHERE matricula = ?";
+        team.setCpf(rs.getString("cpf"));
+        team.setStatus(rs.getString("status"));
+        team.setTipoVinculo(rs.getString("tipo_vinculo"));
+        team.setCargo(rs.getString("cargo"));
+        team.setSetor(rs.getString("setor"));
 
-        List<Team> resultado = jdbc.query(
-                sql,
-                (linha, numero) -> mapearTeam(linha),
-                matricula
-        );
+        team.setDataAdmissao(rs.getDate("data_admissao") != null
+                ? rs.getDate("data_admissao").toLocalDate() : null);
 
-        return resultado.isEmpty() ? null : resultado.get(0);
-    }
+        team.setJornadaSemanal(rs.getInt("jornada_semanal"));
+        team.setTelefone(rs.getString("telefone"));
+        team.setEmail(rs.getString("email"));
+        team.setEndereco(rs.getString("endereco"));
+        team.setSenha(rs.getString("senha"));
 
-    // BUSCAR POR CPF
-    public Team buscarTeamPorCpf(String cpf) {
-        String sql = "SELECT * FROM team WHERE cpf = ?";
+        String tipoAcesso = rs.getString("tipo_acesso");
+        team.setTipoAcesso(tipoAcesso != null
+                ? TipoAcesso.valueOf(tipoAcesso) : null);
 
-        List<Team> resultado = jdbc.query(
-                sql,
-                (linha, numero) -> mapearTeam(linha),
-                cpf
-        );
+        team.setAcessoAtivo(rs.getBoolean("acesso_ativo"));
+        team.setFotoPerfil(rs.getString("foto_perfil"));
 
-        return resultado.isEmpty() ? null : resultado.get(0);
-    }
+        team.setUltimoAcesso(rs.getTimestamp("ultimo_acesso") != null
+                ? rs.getTimestamp("ultimo_acesso").toLocalDateTime() : null);
 
-    // BUSCAR POR EMAIL
-    public Team buscarTeamPorEmail(String email) {
-        String sql = "SELECT * FROM team WHERE LOWER(email) = LOWER(?)";
+        team.setDataCriacaoConta(rs.getTimestamp("data_criacao_conta") != null
+                ? rs.getTimestamp("data_criacao_conta").toLocalDateTime() : null);
 
-        List<Team> resultado = jdbc.query(
-                sql,
-                (linha, numero) -> mapearTeam(linha),
-                email
-        );
+        team.setDataAlteracaoSenha(rs.getTimestamp("data_alteracao_senha") != null
+                ? rs.getTimestamp("data_alteracao_senha").toLocalDateTime() : null);
 
-        return resultado.isEmpty() ? null : resultado.get(0);
+
+
+        return team;
     }
 
     // CADASTRAR
+
     public String cadastrarTeam(Team team) {
 
         String sql = """
                 INSERT INTO team (
                     matricula, nome, data_nascimento, cpf, status,
                     tipo_vinculo, cargo, setor, data_admissao,
-                    jornada_semanal, telefone, email, endereco, senha,
-                    tipo_acesso, acesso_ativo, foto_perfil,
-                    ultimo_acesso, data_criacao_conta, data_alteracao_senha
+                    jornada_semanal, telefone, email, endereco,
+                    senha, tipo_acesso, acesso_ativo, foto_perfil,
+                    fim_contrato, ultimo_acesso, data_criacao_conta,
+                    data_alteracao_senha
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
                 """;
 
-        jdbc.update(sql,
+        Integer id = jdbc.queryForObject(sql, Integer.class,
                 team.getMatricula(),
                 team.getNome(),
                 team.getDataNascimento(),
@@ -108,7 +102,8 @@ public class TeamRepository {
                 team.getEmail(),
                 team.getEndereco(),
                 team.getSenha(),
-                team.getTipoAcesso().name(),
+                team.getTipoAcesso() != null
+                        ? team.getTipoAcesso().name() : null,
                 team.isAcessoAtivo(),
                 team.getFotoPerfil(),
                 team.getUltimoAcesso(),
@@ -116,11 +111,89 @@ public class TeamRepository {
                 team.getDataAlteracaoSenha()
         );
 
+        team.setId(id);
+
         return "Profissional cadastrado com sucesso!";
     }
 
+    // LISTAR
+
+    public List<Team> getListaTeam() {
+        String sql = "SELECT * FROM team ORDER BY id";
+        return jdbc.query(sql, teamRowMapper);
+    }
+
+    // BUSCAR POR ID
+
+    public Team buscarTeamPorId(Integer id) {
+
+        if (id == null) {
+            return null;
+        }
+
+        String sql = "SELECT * FROM team WHERE id = ?";
+
+        List<Team> resultado = jdbc.query(sql, teamRowMapper, id);
+
+        return resultado.isEmpty() ? null : resultado.get(0);
+    }
+
+    // BUSCAR POR MATRÍCULA
+
+    public Team buscarTeamPorMatricula(String matricula) {
+
+        if (matricula == null) {
+            return null;
+        }
+
+        String sql = "SELECT * FROM team WHERE matricula = ?";
+
+        List<Team> resultado = jdbc.query(sql, teamRowMapper, matricula);
+
+        return resultado.isEmpty() ? null : resultado.get(0);
+    }
+
+    // BUSCAR POR CPF
+
+    public Team buscarTeamPorCpf(String cpf) {
+
+        if (cpf == null) {
+            return null;
+        }
+
+        String sql = "SELECT * FROM team WHERE cpf = ?";
+
+        List<Team> resultado = jdbc.query(sql, teamRowMapper, cpf);
+
+        return resultado.isEmpty() ? null : resultado.get(0);
+    }
+
+    // BUSCAR POR EMAIL
+
+    public Team buscarTeamPorEmail(String email) {
+
+        if (email == null) {
+            return null;
+        }
+
+        String sql = "SELECT * FROM team WHERE LOWER(email) = LOWER(?)";
+
+        List<Team> resultado = jdbc.query(sql, teamRowMapper, email);
+
+        return resultado.isEmpty() ? null : resultado.get(0);
+    }
+
     // ATUALIZAR
+
     public String updateTeam(Integer id, Team teamUpdate) {
+
+        if (id == null || teamUpdate == null) {
+            return "É necessário informar os dados do profissional!";
+        }
+
+        if (buscarTeamPorId(id) == null) {
+            return "Profissional não encontrado!";
+        }
 
         String sql = """
                 UPDATE team SET
@@ -137,7 +210,6 @@ public class TeamRepository {
                     telefone = ?,
                     email = ?,
                     endereco = ?,
-                    senha = ?,
                     tipo_acesso = ?,
                     acesso_ativo = ?,
                     foto_perfil = ?,
@@ -147,7 +219,7 @@ public class TeamRepository {
                 WHERE id = ?
                 """;
 
-        int linhas = jdbc.update(sql,
+        jdbc.update(sql,
                 teamUpdate.getMatricula(),
                 teamUpdate.getNome(),
                 teamUpdate.getDataNascimento(),
@@ -161,8 +233,8 @@ public class TeamRepository {
                 teamUpdate.getTelefone(),
                 teamUpdate.getEmail(),
                 teamUpdate.getEndereco(),
-                teamUpdate.getSenha(),
-                teamUpdate.getTipoAcesso().name(),
+                teamUpdate.getTipoAcesso() != null
+                        ? teamUpdate.getTipoAcesso().name() : null,
                 teamUpdate.isAcessoAtivo(),
                 teamUpdate.getFotoPerfil(),
                 teamUpdate.getUltimoAcesso(),
@@ -171,30 +243,89 @@ public class TeamRepository {
                 id
         );
 
-        return linhas > 0
-                ? "Profissional atualizado com sucesso!"
-                : "Profissional não encontrado!";
+        if (teamUpdate.getSenha() != null
+                && !teamUpdate.getSenha().isBlank()) {
+
+            atualizarSenha(id, teamUpdate.getSenha());
+        }
+
+        return "Profissional atualizado com sucesso!";
+    }
+
+    // ATUALIZAR SENHA
+
+    public String atualizarSenha(Integer id, String senhaCriptografada) {
+
+        Team team = buscarTeamPorId(id);
+
+        if (team == null) {
+            return "Profissional não encontrado!";
+        }
+
+        String sql = """
+                UPDATE team
+                SET senha = ?, data_alteracao_senha = ?
+                WHERE id = ?
+                """;
+
+        jdbc.update(sql, senhaCriptografada, LocalDateTime.now(), id);
+
+        return "Senha atualizada com sucesso!";
+    }
+
+    // ALTERAR ACESSO
+
+    public String alterarAcesso(Integer id, boolean acessoAtivo) {
+
+        Team team = buscarTeamPorId(id);
+
+        if (team == null) {
+            return "Profissional não encontrado!";
+        }
+
+        String sql = "UPDATE team SET acesso_ativo = ? WHERE id = ?";
+
+        jdbc.update(sql, acessoAtivo, id);
+
+        return acessoAtivo
+                ? "Acesso ativado com sucesso!"
+                : "Acesso desativado com sucesso!";
     }
 
     // DELETAR
+
     public String deleteTeam(Integer id) {
+
+        if (id == null) {
+            return "É necessário informar o ID do profissional!";
+        }
 
         String sql = "DELETE FROM team WHERE id = ?";
 
-        int linhas = jdbc.update(sql, id);
+        int linhasAfetadas = jdbc.update(sql, id);
 
-        return linhas > 0
-                ? "Profissional deletado com sucesso!"
-                : "Profissional não encontrado!";
+        if (linhasAfetadas > 0) {
+            return "Profissional deletado com sucesso!";
+        }
+
+        return "Profissional não encontrado!";
     }
 
     // ATUALIZAR DADOS DO PERFIL
+
     public String atualizarDadosPerfil(
             Integer id,
             String nome,
             String email,
             String telefone,
-            String fotoPerfil) {
+            String fotoPerfil
+    ) {
+
+        Team team = buscarTeamPorId(id);
+
+        if (team == null) {
+            return "Profissional não encontrado!";
+        }
 
         String sql = """
                 UPDATE team
@@ -202,84 +333,8 @@ public class TeamRepository {
                 WHERE id = ?
                 """;
 
-        int linhas = jdbc.update(
-                sql, nome, email, telefone, fotoPerfil, id
-        );
+        jdbc.update(sql, nome, email, telefone, fotoPerfil, id);
 
-        return linhas > 0
-                ? "Perfil atualizado com sucesso!"
-                : "Profissional não encontrado!";
-    }
-
-    // MAPEAR RESULTADO DO SQL PARA OBJETO TEAM
-    private Team mapearTeam(java.sql.ResultSet linha)
-            throws java.sql.SQLException {
-
-        Team team = new Team();
-
-        team.setId(linha.getInt("id"));
-        team.setMatricula(linha.getString("matricula"));
-        team.setNome(linha.getString("nome"));
-
-        team.setDataNascimento(
-                linha.getObject("data_nascimento", LocalDate.class)
-        );
-
-        team.setCpf(linha.getString("cpf"));
-        team.setStatus(linha.getString("status"));
-        team.setTipoVinculo(linha.getString("tipo_vinculo"));
-        team.setCargo(linha.getString("cargo"));
-        team.setSetor(linha.getString("setor"));
-
-        team.setDataAdmissao(
-                linha.getObject("data_admissao", LocalDate.class)
-        );
-
-        team.setJornadaSemanal(linha.getInt("jornada_semanal"));
-        team.setTelefone(linha.getString("telefone"));
-        team.setEmail(linha.getString("email"));
-        team.setEndereco(linha.getString("endereco"));
-        team.setSenha(linha.getString("senha"));
-
-        String tipo = linha.getString("tipo_acesso");
-
-        if (tipo != null) {
-            team.setTipoAcesso(TipoAcesso.valueOf(tipo));
-        }
-
-        team.setAcessoAtivo(linha.getBoolean("acesso_ativo"));
-        team.setFotoPerfil(linha.getString("foto_perfil"));
-
-        Timestamp ultimoAcesso = linha.getTimestamp("ultimo_acesso");
-        if (ultimoAcesso != null) {
-            team.setUltimoAcesso(ultimoAcesso.toLocalDateTime());
-        }
-
-        Timestamp criacao = linha.getTimestamp("data_criacao_conta");
-        if (criacao != null) {
-            team.setDataCriacaoConta(criacao.toLocalDateTime());
-        }
-
-        Timestamp alteracaoSenha = linha.getTimestamp("data_alteracao_senha");
-        if (alteracaoSenha != null) {
-            team.setDataAlteracaoSenha(alteracaoSenha.toLocalDateTime());
-        }
-
-        return team;
-    }
-
-    public String alterarAcesso(Integer id, boolean acessoAtivo) {
-
-        String sql = "UPDATE team SET acesso_ativo = ? WHERE id = ?";
-
-        int linhas = jdbc.update(sql, acessoAtivo, id);
-
-        if (linhas > 0) {
-            return acessoAtivo
-                    ? "Acesso do profissional ativado!"
-                    : "Acesso do profissional desativado!";
-        }
-
-        return "Não foi possível alterar o acesso do profissional!";
+        return "Perfil atualizado com sucesso!";
     }
 }

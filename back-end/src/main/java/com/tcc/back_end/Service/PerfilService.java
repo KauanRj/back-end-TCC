@@ -1,5 +1,8 @@
+
 package com.tcc.back_end.Service;
 
+import com.tcc.back_end.DTO.PerfilRequestDTO;
+import com.tcc.back_end.DTO.PerfilResponseDTO;
 import com.tcc.back_end.Model.Perfil;
 import com.tcc.back_end.Model.Team;
 import com.tcc.back_end.Repository.TeamRepository;
@@ -16,9 +19,11 @@ public class PerfilService {
         this.teamRepository = teamRepository;
     }
 
-    // BUSCAR PERFIL
+    public PerfilResponseDTO buscarPerfil(Integer id) {
 
-    public Perfil buscarPerfil(Integer id) {
+        if (id == null) {
+            return null;
+        }
 
         Team team = teamRepository.buscarTeamPorId(id);
 
@@ -26,28 +31,26 @@ public class PerfilService {
             return null;
         }
 
-        Perfil perfil = new Perfil();
+        PerfilResponseDTO dto = new PerfilResponseDTO();
 
-        perfil.setId(team.getId());
-        perfil.setNome(team.getNome());
-        perfil.setEmail(team.getEmail());
-        perfil.setCargo(team.getCargo());
-        perfil.setTelefone(team.getTelefone());
-        perfil.setFotoPerfil(team.getFotoPerfil());
-        perfil.setTipoAcesso(team.getTipoAcesso());
-        perfil.setAcessoAtivo(team.isAcessoAtivo());
-        perfil.setUltimoAcesso(team.getUltimoAcesso());
-        perfil.setDataCriacaoConta(team.getDataCriacaoConta());
-        perfil.setDataAlteracaoSenha(team.getDataAlteracaoSenha());
+        dto.setId(team.getId());
+        dto.setNome(team.getNome());
+        dto.setEmail(team.getEmail());
+        dto.setCargo(team.getCargo());
+        dto.setTelefone(team.getTelefone());
+        dto.setFotoPerfil(team.getFotoPerfil());
+        dto.setTipoAcesso(team.getTipoAcesso());
+        dto.setAcessoAtivo(team.isAcessoAtivo());
+        dto.setUltimoAcesso(team.getUltimoAcesso());
+        dto.setDataCriacaoConta(team.getDataCriacaoConta());
+        dto.setDataAlteracaoSenha(team.getDataAlteracaoSenha());
 
-        return perfil;
+        return dto;
     }
 
-    // ATUALIZAR PERFIL
+    public String atualizarPerfil(Integer id, PerfilRequestDTO dto) {
 
-    public String atualizarPerfil(Integer id, Perfil perfilUpdate) {
-
-        if (id == null || perfilUpdate == null) {
+        if (id == null || dto == null) {
             return "Dados do perfil não informados!";
         }
 
@@ -57,15 +60,16 @@ public class PerfilService {
             return "Perfil não encontrado!";
         }
 
-        if (perfilUpdate.getNome() == null || perfilUpdate.getNome().isBlank()) {
+        if (dto.getNome() == null || dto.getNome().isBlank()) {
             return "O nome é obrigatório!";
         }
 
-        if (perfilUpdate.getEmail() == null || perfilUpdate.getEmail().isBlank()) {
+        if (dto.getEmail() == null || dto.getEmail().isBlank()) {
             return "O e-mail é obrigatório!";
         }
 
-        Team teamEmail = teamRepository.buscarTeamPorEmail(perfilUpdate.getEmail());
+        Team teamEmail =
+                teamRepository.buscarTeamPorEmail(dto.getEmail());
 
         if (teamEmail != null && !teamEmail.getId().equals(id)) {
             return "Esse e-mail já está cadastrado para outro profissional!";
@@ -73,16 +77,18 @@ public class PerfilService {
 
         return teamRepository.atualizarDadosPerfil(
                 id,
-                perfilUpdate.getNome(),
-                perfilUpdate.getEmail(),
-                perfilUpdate.getTelefone(),
-                perfilUpdate.getFotoPerfil()
+                dto.getNome(),
+                dto.getEmail(),
+                dto.getTelefone(),
+                dto.getFotoPerfil()
         );
     }
 
-    // REGISTRAR ÚLTIMO ACESSO
-
     public String registrarUltimoAcesso(Integer id) {
+
+        if (id == null) {
+            return "É necessário informar o ID do profissional!";
+        }
 
         Team team = teamRepository.buscarTeamPorId(id);
 

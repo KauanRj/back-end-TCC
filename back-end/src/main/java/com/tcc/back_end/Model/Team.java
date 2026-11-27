@@ -1,7 +1,9 @@
 
 package com.tcc.back_end.Model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tcc.back_end.Model.Enum.TipoAcesso;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -21,10 +23,14 @@ public class Team {
     private String telefone;
     private String email;
     private String endereco;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
+
     private TipoAcesso tipoAcesso;
     private boolean acessoAtivo;
     private String fotoPerfil;
+    private LocalDate fimContrato;
     private LocalDateTime ultimoAcesso;
     private LocalDateTime dataCriacaoConta;
     private LocalDateTime dataAlteracaoSenha;
@@ -32,7 +38,13 @@ public class Team {
     public Team() {
     }
 
-    public Team(Integer id, String matricula, String nome, LocalDate dataNascimento, String cpf, String status, String cargo, String tipoVinculo, String setor, LocalDate dataAdmissao, String telefone, int jornadaSemanal, String email, String endereco, String senha, TipoAcesso tipoAcesso, boolean acessoAtivo) {
+    public Team(Integer id, String matricula, String nome,
+                LocalDate dataNascimento, String cpf, String status,
+                String cargo, String tipoVinculo, String setor,
+                LocalDate dataAdmissao, String telefone,
+                int jornadaSemanal, String email, String endereco,
+                String senha, TipoAcesso tipoAcesso, boolean acessoAtivo) {
+
         this.id = id;
         this.matricula = matricula;
         this.nome = nome;
@@ -60,14 +72,6 @@ public class Team {
         this.id = id;
     }
 
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
     public String getMatricula() {
         return matricula;
     }
@@ -76,12 +80,28 @@ public class Team {
         this.matricula = matricula;
     }
 
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
     public LocalDate getDataNascimento() {
         return dataNascimento;
     }
 
     public void setDataNascimento(LocalDate dataNascimento) {
         this.dataNascimento = dataNascimento;
+    }
+
+    public String getCpf() {
+        return cpf;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
     }
 
     public String getStatus() {
@@ -100,14 +120,6 @@ public class Team {
         this.tipoVinculo = tipoVinculo;
     }
 
-    public String getCpf() {
-        return cpf;
-    }
-
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
-    }
-
     public String getCargo() {
         return cargo;
     }
@@ -124,6 +136,14 @@ public class Team {
         this.setor = setor;
     }
 
+    public LocalDate getDataAdmissao() {
+        return dataAdmissao;
+    }
+
+    public void setDataAdmissao(LocalDate dataAdmissao) {
+        this.dataAdmissao = dataAdmissao;
+    }
+
     public int getJornadaSemanal() {
         return jornadaSemanal;
     }
@@ -138,14 +158,6 @@ public class Team {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
-    }
-
-    public LocalDate getDataAdmissao() {
-        return dataAdmissao;
-    }
-
-    public void setDataAdmissao(LocalDate dataAdmissao) {
-        this.dataAdmissao = dataAdmissao;
     }
 
     public String getEmail() {
@@ -194,6 +206,14 @@ public class Team {
 
     public void setFotoPerfil(String fotoPerfil) {
         this.fotoPerfil = fotoPerfil;
+    }
+
+    public LocalDate getFimContrato() {
+        return fimContrato;
+    }
+
+    public void setFimContrato(LocalDate fimContrato) {
+        this.fimContrato = fimContrato;
     }
 
     public LocalDateTime getUltimoAcesso() {

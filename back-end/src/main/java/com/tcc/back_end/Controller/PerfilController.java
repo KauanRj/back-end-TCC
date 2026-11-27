@@ -1,10 +1,13 @@
+
 package com.tcc.back_end.Controller;
 
-import com.tcc.back_end.Model.Perfil;
+import com.tcc.back_end.DTO.PerfilRequestDTO;
+import com.tcc.back_end.DTO.PerfilResponseDTO;
 import com.tcc.back_end.Service.PerfilService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/edu/perfil")
 public class PerfilController {
 
@@ -14,20 +17,19 @@ public class PerfilController {
         this.perfilService = perfilService;
     }
 
-    // BUSCAR PERFIL
     @GetMapping("/{id}")
-    public Perfil buscarPerfil(@PathVariable Integer id) {
+    public PerfilResponseDTO buscarPerfil(@PathVariable Integer id) {
         return perfilService.buscarPerfil(id);
     }
 
-    // ATUALIZAR PERFIL
     @PutMapping("/{id}")
-    public String atualizarPerfil(@PathVariable Integer id,
-                                  @RequestBody Perfil perfil) {
-        return perfilService.atualizarPerfil(id, perfil);
+    public String atualizarPerfil(
+            @PathVariable Integer id,
+            @RequestBody PerfilRequestDTO dto
+    ) {
+        return perfilService.atualizarPerfil(id, dto);
     }
 
-    // REGISTRAR ÚLTIMO ACESSO
     @PutMapping("/acesso/{id}")
     public String registrarUltimoAcesso(@PathVariable Integer id) {
         return perfilService.registrarUltimoAcesso(id);
