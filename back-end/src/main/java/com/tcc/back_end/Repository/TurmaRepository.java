@@ -2,71 +2,115 @@
 package com.tcc.back_end.Repository;
 
 import com.tcc.back_end.Model.Turma;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Repository
 public class TurmaRepository {
 
-    private List<Turma> listaDeTurma = new ArrayList<>();
+    private final JdbcTemplate jdbc;
 
-    private Integer proximoId = 1;
+    public TurmaRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
 
     public List<Turma> getListaDeTurma() {
-        return listaDeTurma;
+
+        String sql = """
+                SELECT id, nome, curso, turno
+                FROM turma
+                ORDER BY id
+                """;
+
+        return jdbc.query(sql, (rs, rowNum) -> {
+
+            Turma turma = new Turma();
+
+            turma.setId(rs.getInt("id"));
+            turma.setNome(rs.getString("nome"));
+            turma.setCurso(rs.getString("curso"));
+            turma.setTurno(rs.getString("turno"));
+
+            return turma;
+        });
     }
 
     public String CadastrarTurma(Turma turma) {
 
-        turma.setId(proximoId++);
+        String sql = """
+                INSERT INTO turma (nome, curso, turno)
+                VALUES (?, ?, ?)
+                """;
 
-        this.listaDeTurma.add(turma);
+        jdbc.update(
+                sql,
+                turma.getNome(),
+                turma.getCurso(),
+                turma.getTurno()
+        );
 
         return "Turma cadastrada com sucesso!";
     }
 
     public Turma BuscarTurma(Integer id) {
 
-        for (Turma t : listaDeTurma) {
+        String sql = """
+                SELECT id, nome, curso, turno
+                FROM turma
+                WHERE id = ?
+                """;
 
-            if (t.getId().equals(id)) {
-                return t;
-            }
-        }
+        List<Turma> resultado = jdbc.query(sql, (rs, rowNum) -> {
 
-        return null;
+            Turma turma = new Turma();
+
+            turma.setId(rs.getInt("id"));
+            turma.setNome(rs.getString("nome"));
+            turma.setCurso(rs.getString("curso"));
+            turma.setTurno(rs.getString("turno"));
+
+            return turma;
+
+        }, id);
+
+        return resultado.isEmpty() ? null : resultado.get(0);
     }
 
     public String updateTurma(Integer id, Turma turmaUpdate) {
 
-        for (Turma t : listaDeTurma) {
+        String sql = """
+                UPDATE turma
+                SET nome = ?, curso = ?, turno = ?
+                WHERE id = ?
+                """;
 
-            if (t.getId().equals(id)) {
+        int linhas = jdbc.update(
+                sql,
+                turmaUpdate.getNome(),
+                turmaUpdate.getCurso(),
+                turmaUpdate.getTurno(),
+                id
+        );
 
-                t.setCurso(turmaUpdate.getCurso());
-                t.setNome(turmaUpdate.getNome());
-                t.setTurno(turmaUpdate.getTurno());
-
-                return "Dados da turma atualizados!";
-            }
+        if (linhas == 0) {
+            return "Turma não encontrada.";
         }
 
-        return "Turma não encontrada.";
+        return "Dados da turma atualizados!";
     }
 
     public String deleteTurma(Integer id) {
 
-        Turma turma = BuscarTurma(id);
+        String sql = "DELETE FROM turma WHERE id = ?";
 
-        if (turma != null) {
+        int linhas = jdbc.update(sql, id);
 
-            listaDeTurma.remove(turma);
-
-            return "Turma deletada com sucesso!";
+        if (linhas == 0) {
+            return "Turma não encontrada";
         }
 
-        return "Turma não encontrada";
+        return "Turma deletada com sucesso!";
     }
 }
